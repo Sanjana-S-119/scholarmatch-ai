@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Scholarships | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="page-head">
+        <span class="eyebrow">STEP 03 · GET MATCHED</span>
+        <h1>Discover <span>scholarships</span></h1>
+        <p class="lead">Search, filter and see in simple words whether you qualify. No login needed for a quick check.</p>
+    </div>
+
+    <form method="get" class="panel filters">
+        <label class="grow">Search
+            <input type="search" name="q" value="{{ q }}" placeholder="Name, provider or keyword">
+        </label>
+        <label>Type
+            <select name="kind">
+                <option value="">All</option>
+                {% for k in ['Government','State','Private'] %}<option {{ 'selected' if kind==k }}>{{ k }}</option>{% endfor %}
+            </select>
+        </label>
+        {% if has_profile %}
+        <label class="check"><input type="checkbox" name="only" value="eligible" {{ 'checked' if only }}> Only scholarships I qualify for</label>
+        {% endif %}
+        {% for k in ['check','education_level','stream','percentage','family_income','category','gender','state'] if args.get(k) %}
+            <input type="hidden" name="{{ k }}" value="{{ args.get(k) }}">
+        {% endfor %}
+        <button class="button button-primary small" type="submit">Apply filters</button>
+    </form>
+
+    {% if not has_profile %}
+    <details class="panel quick" {{ 'open' if not user }}>
+        <summary>⚡ Quick eligibility check {% if not user %}(no account needed){% endif %}</summary>
+        <form method="get" class="form-grid">
+            <input type="hidden" name="check" value="1">
+            <label>Education level
+                <select name="education_level" required>{% for k, v in LEVELS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+            </label>
+            <label>Course stream
+                <select name="stream" required>{% for k, v in STREAMS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+            </label>
+            <label>Marks (%) <input type="number" name="percentage" min="0" max="100" step="0.01" required></label>
+            <label>Annual family income (₹) <input type="number" name="family_income" min="0" step="1000" required></label>
+            <label>Category <select name="category">{% for c in CATEGORIES %}<option>{{ c }}</option>{% endfor %}</select></label>
+            <label>Gender <select name="gender"><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></label>
+            <label>State <select name="state">{% for s in STATES %}<option {{ 'selected' if s=='Tamil Nadu' }}>{{ s }}</option>{% endfor %}</select></label>
+            <div class="actions"><button class="button button-primary small" type="submit">Check eligibility</button></div>
+        </form>
+    </details>
+    {% endif %}
+
+    {% if quick %}<div class="flash flash-info inline">Showing results for the details you entered. <a href="{{ url_for('register') }}">Create an account</a> to save them and get a personal page.</div>{% endif %}
+    {% if user and not has_profile %}<div class="flash flash-info inline">Complete your <a href="{{ url_for('profile') }}">profile</a> to see personalised matches.</div>{% endif %}
+
+    <p class="muted count">{{ rows|length }} scholarship{{ '' if rows|length == 1 else 's' }} open now</p>
+    <div class="card-grid">
+        {% for r in rows %}{% set s = r.s %}{% set ev = r.ev %}{% include "_card.html" %}
+        {% else %}<div class="panel muted-box">No scholarships match these filters.</div>{% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Applications | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="page-head">
+        <span class="eyebrow">TRACK YOUR PROGRESS</span>
+        <h1>My <span>applications</span></h1>
+    </div>
+    {% if rows %}
+    <div class="table-wrap">
+    <table class="table">
+        <thead><tr><th>Scholarship</th><th>Last date</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for s in rows %}
+        <tr>
+            <td><a href="{{ url_for('scholarship', sid=s['id']) }}"><strong>{{ s['name'] }}</strong></a><br><span class="muted small-text">{{ s['provider'] }}</span></td>
+            <td>{{ s['deadline'] }}<br><span class="days {{ 'soon' if 0 <= days_left(s['deadline']) <= 14 }}">{{ days_left(s['deadline']) if days_left(s['deadline']) >= 0 else 'closed' }}{{ 'd' if days_left(s['deadline']) >= 0 }}</span></td>
+            <td>
+                <form method="post" action="{{ url_for('track', sid=s['id']) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="status" onchange="this.form.submit()" aria-label="Status for {{ s['name'] }}">
+                        {% for k, v in STATUS_LABELS.items() %}<option value="{{ k }}" {{ 'selected' if s['status']==k }}>{{ v }}</option>{% endfor %}
+                    </select>
+                </form>
+            </td>
+            <td class="right">
+                <a class="button button-outline small" href="{{ url_for('apply_kit', sid=s['id']) }}">Apply kit</a>
+                <form method="post" action="{{ url_for('track', sid=s['id']) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="button button-danger small" name="status" value="remove">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="panel muted-box">You have not saved any scholarship yet. <a href="{{ url_for('scholarships') }}">Browse scholarships</a> and press “Save”.</div>
+    {% endif %}
+</section>
+{% endblock %}

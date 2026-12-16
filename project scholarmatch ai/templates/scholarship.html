@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ s['name'] }} | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="page">
+    <a class="back" href="{{ url_for('scholarships') }}">← All scholarships</a>
+    <div class="page-head">
+        <span class="badge badge-{{ s['kind']|lower }}">{{ s['kind'] }}</span>
+        <h1>{{ s['name'] }}</h1>
+        <p class="lead">{{ s['provider'] }}</p>
+    </div>
+
+    <div class="facts">
+        <div><span>Benefit</span><b>{{ s['amount'] }}</b></div>
+        <div><span>Last date</span><b>{{ s['deadline'] }} <small class="days {{ 'soon' if days_left(s['deadline']) <= 14 }}">{{ days_left(s['deadline']) }} days left</small></b></div>
+        <div><span>Apply on</span><b>{{ s['portal'] }}</b></div>
+    </div>
+
+    <div class="panel">
+        <h2>About this scholarship</h2>
+        <p>{{ s['description'] }}</p>
+    </div>
+
+    <div class="panel">
+        <h2>Am I eligible?
+            {% if ev %}<span class="badge {{ 'badge-ok' if ev.eligible else 'badge-warn' }}">{{ t('eligible') if ev.eligible else t('not_eligible') }}</span>{% endif %}
+        </h2>
+        {% if ev %}
+            <ul class="checks">
+                {% for c in ev.checks %}<li class="{{ 'ok' if c.ok else 'no' }}"><b>{{ '✓' if c.ok else '✗' }}</b> <span><strong>{{ c.label }}:</strong> {{ c.text }}</span></li>{% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">Tell us about yourself to see a simple, point-by-point eligibility explanation.</p>
+            {% if user %}<a class="button button-outline small" href="{{ url_for('profile') }}">Complete profile</a>
+            {% else %}<a class="button button-outline small" href="{{ url_for('scholarships') }}">Quick eligibility check</a>
+            <a class="button button-primary small" href="{{ url_for('register') }}">Create account</a>{% endif %}
+        {% endif %}
+    </div>
+
+    <div class="two-col">
+        <div class="panel">
+            <h2>{{ t('checklist') }}</h2>
+            <ul class="plain">{% for d in docs_needed %}<li>📄 {{ d }}</li>{% endfor %}</ul>
+        </div>
+        <div class="panel">
+            <h2>{{ t('steps') }}</h2>
+            <ol class="stepper">{% for st in steps %}<li>{{ st }}</li>{% endfor %}</ol>
+        </div>
+    </div>
+
+    <div class="panel actions-bar">
+        <a class="button button-primary" href="{{ url_for('apply_kit', sid=s['id']) }}">{{ t('apply_now') }} <span aria-hidden="true">→</span></a>
+        {% if user %}
+        <form method="post" action="{{ url_for('track', sid=s['id']) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if status %}
+                <span class="badge badge-track">{{ STATUS_LABELS[status] }}</span>
+                {% if status != 'applied' %}<button class="button button-outline" name="status" value="applied">Mark as applied</button>{% endif %}
+                <button class="button button-outline" name="status" value="remove">Remove</button>
+            {% else %}
+                <button class="button button-outline" name="status" value="saved">☆ {{ t('save') }}</button>
+            {% endif %}
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

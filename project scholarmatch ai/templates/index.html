@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+        <>
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <span class="eyebrow">YOUR SCHOLARSHIP JOURNEY STARTS HERE</span>
+                <h1>Find the Right Scholarship <span>for Your Future.</span></h1>
+                <p>
+                    Discover scholarship opportunities that match your education,
+                    eligibility and goals — all in one place. Make your educational
+                    journey easier with ScholarMatch AI.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{{ url_for('register') }}" class="button button-primary">Get Started <span aria-hidden="true">→</span></a>
+                    <a href="{{ url_for('scholarships') }}" class="button button-outline">Browse Scholarships</a>
+                </div>
+
+                <div class="hero-points">
+                    <span><b>✓</b> Discover opportunities</span>
+                    <span><b>✓</b> Find suitable scholarships</span>
+                </div>
+            </div>
+
+            <!-- CSS-DRAWN EDUCATION ILLUSTRATION -->
+            <div class="hero-visual" aria-label="Education illustration with a student, graduation cap and books" role="img">
+                <div class="visual-orbit"></div>
+                <div class="visual-sparkle sparkle-a">✦</div>
+                <div class="visual-sparkle sparkle-b">✧</div>
+                <div class="floating-note note-top"><span>🎓</span> Your future starts here</div>
+
+                <div class="illustration">
+                    <div class="cap">
+                        <div class="cap-board"></div>
+                        <div class="cap-band"></div>
+                        <div class="cap-string"></div>
+                        <div class="cap-tassel"></div>
+                    </div>
+                    <div class="student">
+                        <div class="student-hair"></div>
+                        <div class="student-face"></div>
+                        <div class="student-neck"></div>
+                        <div class="student-body"></div>
+                    </div>
+                    <div class="books">
+                        <div class="book book-one"></div>
+                        <div class="book book-two"></div>
+                        <div class="book book-three"></div>
+                    </div>
+                    <div class="ground-shadow"></div>
+                </div>
+
+                <div class="floating-note note-bottom"><span>📚</span> Learn · Grow · Achieve</div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section class="section about-section" id="about">
+            <div class="section-heading">
+                <span class="eyebrow">ABOUT OUR PLATFORM</span>
+                <h2>One Platform. <span>More Opportunities.</span></h2>
+                <p>
+                    ScholarMatch AI is designed to help students discover scholarship
+                    opportunities based on their educational details and eligibility.
+                </p>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="section process-section" id="how-it-works">
+            <div class="section-heading">
+                <span class="eyebrow">SIMPLE PROCESS</span>
+                <h2>How It Works</h2>
+                <p>Four simple steps to begin your scholarship journey.</p>
+            </div>
+
+            <div class="process-grid">
+                <article class="process-card">
+                    <div class="card-icon">👤</div>
+                    <span class="step-label">STEP 01</span>
+                    <h3>Register</h3>
+                    <p>Create your student account to get started.</p>
+                </article>
+                <article class="process-card">
+                    <div class="card-icon">📋</div>
+                    <span class="step-label">STEP 02</span>
+                    <h3>Complete Profile</h3>
+                    <p>Enter your education and eligibility details.</p>
+                </article>
+                <article class="process-card">
+                    <div class="card-icon">✨</div>
+                    <span class="step-label">STEP 03</span>
+                    <h3>Get Matched</h3>
+                    <p>Discover scholarships that may match your profile.</p>
+                </article>
+                <article class="process-card">
+                    <div class="card-icon">📄</div>
+                    <span class="step-label">STEP 04</span>
+                    <h3>Apply</h3>
+                    <p>Get application guidance and track your progress.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="section features-section" id="features">
+            <div class="section-heading">
+                <span class="eyebrow">WHAT WE OFFER</span>
+                <h2>Explore Our Key Features</h2>
+                <p>Useful tools to help students manage their scholarship journey.</p>
+            </div>
+
+            <div class="features-grid">
+                <article class="feature-card">
+                    <div class="feature-icon">⌕</div>
+                    <h3>Scholarship Discovery</h3>
+                    <p>Search and filter scholarship opportunities in one place.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">✧</div>
+                    <h3>Smart Matching</h3>
+                    <p>Identify scholarships using student profile and eligibility details.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">▣</div>
+                    <h3>Document Vault</h3>
+                    <p>Keep important application documents organised.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">✳</div>
+                    <h3>AI Assistant</h3>
+                    <p>Get explanations and guidance about scholarship-related questions.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">文</div>
+                    <h3>Multilingual Support</h3>
+                    <p>Access guidance in the languages supported by the platform.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon">▤</div>
+                    <h3>Application Tracking</h3>
+                    <p>Keep track of your scholarship application progress.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- CALL TO ACTION -->
+        <section class="cta-section" id="get-started">
+            <div class="cta-decoration" aria-hidden="true">✦</div>
+            <span class="eyebrow cta-eyebrow">TAKE THE NEXT STEP</span>
+            <h2>Your Future Deserves Every Opportunity.</h2>
+            <p>Start exploring scholarship opportunities for your educational goals.</p>
+            <a href="{{ url_for('register') }}" class="button cta-button">Create Your Free Account <span aria-hidden="true">→</span></a>
+        </section>
+    {% endblock %}

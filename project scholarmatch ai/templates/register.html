@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign Up | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card">
+        <span class="eyebrow">STEP 01 · REGISTER</span>
+        <h1>Create your <span>student account</span></h1>
+        <form method="post" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Full name
+                <input type="text" name="name" value="{{ form.get('name','') }}" required autocomplete="name" autofocus>
+            </label>
+            <label>Email
+                <input type="email" name="email" value="{{ form.get('email','') }}" required autocomplete="email">
+            </label>
+            <label>Password <small>(8+ characters, with a letter and a number)</small>
+                <input type="password" name="password" required minlength="8" autocomplete="new-password">
+            </label>
+            <label>Confirm password
+                <input type="password" name="confirm" required minlength="8" autocomplete="new-password">
+            </label>
+            <button class="button button-primary full" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-alt">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+</section>
+{% endblock %}

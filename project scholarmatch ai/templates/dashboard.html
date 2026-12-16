@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="page-head">
+        <span class="eyebrow">{{ t('hello')|upper }}</span>
+        <h1>Hi, <span>{{ user['name'].split()[0] }}</span> 👋</h1>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><b>{{ matches|length if complete else '–' }}</b><span>{{ t('matched') }}</span></div>
+        <div class="stat"><b>{{ saved|length }}</b><span>{{ t('nav_applications') }}</span></div>
+        <div class="stat"><b>{{ doc_count }}/{{ doc_total }}</b><span>{{ t('nav_vault') }}</span></div>
+        <div class="stat">
+            <b>{{ percent }}%</b><span>Profile complete</span>
+            <div class="bar"><i style="width: {{ percent }}%"></i></div>
+        </div>
+    </div>
+
+    {% if not complete %}
+    <div class="panel callout">
+        <div><h2>{{ t('complete_profile') }}</h2><p>Add your education, marks, income and category to see scholarships you actually qualify for.</p></div>
+        <a class="button button-primary" href="{{ url_for('profile') }}">{{ t('complete_profile') }} →</a>
+    </div>
+    {% endif %}
+
+    <div class="two-col">
+        <div>
+            <h2 class="section-h">{{ t('top_matches') }}</h2>
+            {% if top %}
+                {% for m in top %}{% set s = m.s %}{% set ev = m.ev %}{% include "_card.html" %}{% endfor %}
+                <a class="link-arrow" href="{{ url_for('scholarships', only='eligible') }}">See all {{ matches|length }} matches →</a>
+            {% elif complete %}
+                <div class="panel muted-box">No full matches right now. Browse all scholarships to see which rule is stopping each one.</div>
+            {% else %}
+                <div class="panel muted-box">Your matches will appear here once your profile is complete.</div>
+            {% endif %}
+        </div>
+
+        <div>
+            <h2 class="section-h" id="notifications">{{ t('notifications') }}</h2>
+            <div class="panel">
+                {% if notes %}
+                <ul class="notes">
+                    {% for n in notes %}<li><span>{{ n.icon }}</span><a href="{{ n.link }}">{{ n.text }}</a></li>{% endfor %}
+                </ul>
+                {% else %}<p class="muted">You are all caught up. Save a scholarship to get deadline reminders here.</p>{% endif %}
+            </div>
+
+            <h2 class="section-h">{{ t('deadlines') }}</h2>
+            <div class="panel">
+                {% if upcoming %}
+                <ul class="notes">
+                    {% for m in upcoming %}
+                    <li><span class="days {{ 'soon' if days_left(m.s['deadline']) <= 14 }}">{{ days_left(m.s['deadline']) }}d</span>
+                        <a href="{{ url_for('scholarship', sid=m.s['id']) }}">{{ m.s['name'] }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% else %}<p class="muted">No upcoming deadlines for your matches yet.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

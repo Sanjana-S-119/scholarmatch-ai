@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Apply: {{ s['name'] }} | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="page">
+    <a class="back" href="{{ url_for('scholarship', sid=s['id']) }}">← {{ s['name'] }}</a>
+    <div class="page-head">
+        <span class="eyebrow">STEP 04 · APPLY</span>
+        <h1>Application <span>kit</span></h1>
+        <p class="lead">{{ s['name'] }} · closes {{ s['deadline'] }} ({{ days_left(s['deadline']) }} days left)</p>
+    </div>
+
+    <div class="panel">
+        <h2>1. Get your documents ready</h2>
+        {% if user %}
+            <p class="muted">{{ have }} of {{ needed|length }} documents are in your vault. Upload missing ones right here.</p>
+            <ul class="doc-list">
+                {% for n in needed %}{% set d = docs.get(n) %}
+                <li class="{{ 'have' if d else 'missing' }}">
+                    <span class="doc-name">{{ '✓' if d else '○' }} {{ n }}</span>
+                    {% if d %}
+                        <a class="button button-outline small" href="{{ url_for('vault_download', did=d['id']) }}">Download</a>
+                    {% else %}
+                        <form method="post" action="{{ url_for('vault_upload') }}" enctype="multipart/form-data" class="mini-upload">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="doc_type" value="{{ n }}">
+                            <input type="hidden" name="next" value="{{ url_for('apply_kit', sid=s['id']) }}">
+                            <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required aria-label="Upload {{ n }}">
+                            <button class="button button-primary small" type="submit">Upload</button>
+                        </form>
+                    {% endif %}
+                </li>{% endfor %}
+            </ul>
+            {% if have %}<a class="button button-outline" href="{{ url_for('apply_zip', sid=s['id']) }}">⬇ Download all my documents (ZIP, in checklist order)</a>{% endif %}
+        {% else %}
+            <p class="muted">Collect these documents (you can apply without an account — the vault is optional):</p>
+            <ul class="plain">{% for n in needed %}<li>📄 {{ n }}</li>{% endfor %}</ul>
+            <p class="muted">Want them kept safe and ready for every application? <a href="{{ url_for('register') }}">Create a free account</a> to use the Document Vault.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <h2>2. Follow the steps on the official portal</h2>
+        <ol class="stepper">{% for st in steps %}<li>{{ st }}</li>{% endfor %}</ol>
+        <p class="note">ℹ️ Each official portal has its own upload screen, so your vault files are not pushed into it automatically — download them from this page and attach them there.</p>
+        <form method="post" action="{{ url_for('apply_go', sid=s['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-primary" type="submit">Open official application site <span aria-hidden="true">↗</span></button>
+        </form>
+        {% if user %}<p class="muted small-text">We will mark this as “in progress” in My Applications.</p>{% endif %}
+    </div>
+</section>
+{% endblock %}

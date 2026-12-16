@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="section center-box">
+    <span class="eyebrow">ERROR {{ code }}</span>
+    <h2>Oops — <span>something went wrong.</span></h2>
+    <p class="lead">{{ message }}</p>
+    <a class="button button-primary" href="{{ url_for('index') }}">Back to home</a>
+</section>
+{% endblock %}

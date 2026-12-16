@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover scholarships that match your education, eligibility and goals with ScholarMatch AI.">
+    <title>{% block title %}ScholarMatch AI | Find Your Scholarship{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-csrf="{{ csrf_token() }}" class="{% block bodyclass %}{% endblock %}" {% if open_chat %}data-chat-default="open"{% endif %}>
+
+    <header class="navbar">
+        <a href="{{ url_for('dashboard') if user else url_for('index') }}" class="brand" aria-label="ScholarMatch AI home">
+            <img src="{{ url_for('static', filename='img/scholar-match-logo.webp') }}" alt="ScholarMatch AI - Find Match Achieve">
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav-links" id="navLinks">
+            {% if user %}
+                <a href="{{ url_for('dashboard') }}">{{ t('nav_dashboard') }}</a>
+                <a href="{{ url_for('scholarships') }}">{{ t('nav_scholarships') }}</a>
+                <a href="{{ url_for('vault') }}">{{ t('nav_vault') }}</a>
+                <a href="{{ url_for('applications') }}">{{ t('nav_applications') }}</a>
+                <a href="{{ url_for('profile') }}">{{ t('nav_profile') }}</a>
+            {% else %}
+                <a href="{{ url_for('index') }}#home">{{ t('nav_home') }}</a>
+                <a href="{{ url_for('index') }}#about">{{ t('nav_about') }}</a>
+                <a href="{{ url_for('index') }}#how-it-works">{{ t('nav_how') }}</a>
+                <a href="{{ url_for('index') }}#features">{{ t('nav_features') }}</a>
+                <a href="{{ url_for('scholarships') }}">{{ t('nav_scholarships') }}</a>
+            {% endif %}
+
+            <span class="lang-switch" aria-label="Language">
+                {% for code, label in LANGS.items() %}
+                    <a href="{{ url_for('set_language', code=code) }}" class="{{ 'active' if code == lang else '' }}">{{ label }}</a>
+                {% endfor %}
+            </span>
+
+            {% if user %}
+                <a href="{{ url_for('dashboard') }}#notifications" class="bell" title="{{ t('notifications') }}">🔔{% if notes %}<b>{{ notes|length }}</b>{% endif %}</a>
+                <form action="{{ url_for('logout') }}" method="post" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="nav-button nav-button-btn" type="submit">{{ t('nav_logout') }}</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">{{ t('nav_login') }}</a>
+                <a href="{{ url_for('register') }}" class="nav-button">{{ t('nav_signup') }}</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    <div class="flash-wrap">
+        {% for cat, m in msgs %}<div class="flash flash-{{ cat }}" role="status">{{ m }}</div>{% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="footer" id="footer">
+        <div class="footer-main">
+            <div class="footer-brand-block">
+                <a href="{{ url_for('index') }}" class="footer-brand">
+                    <img src="{{ url_for('static', filename='img/scholar-match-logo.webp') }}" alt="ScholarMatch AI logo">
+                </a>
+                <p>Helping students discover opportunities for a brighter educational future.</p>
+            </div>
+            <div class="footer-links">
+                <h3>Explore</h3>
+                <a href="{{ url_for('index') }}#about">About</a>
+                <a href="{{ url_for('index') }}#how-it-works">How It Works</a>
+                <a href="{{ url_for('scholarships') }}">Scholarships</a>
+            </div>
+            <div class="footer-links">
+                <h3>Account</h3>
+                {% if user %}
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('vault') }}">Document Vault</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <a href="{{ url_for('register') }}">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 ScholarMatch AI. All rights reserved.</span>
+            <span>Prototype data is for demonstration — always verify on the official portal.</span>
+        </div>
+    </footer>
+
+    <!-- CHAT ASSISTANT -->
+    <button class="chat-fab" id="chatFab" aria-label="{{ t('ask_ai') }}" aria-expanded="false">💬 <span>{{ t('ask_ai') }}</span></button>
+    <aside class="chat-panel" id="chatPanel" aria-label="{{ t('ask_ai') }}" hidden>
+        <div class="chat-head">
+            <strong>✦ {{ t('ask_ai') }}</strong>
+            <button type="button" id="chatClose" aria-label="Close assistant">✕</button>
+        </div>
+        <div class="chat-log" id="chatLog" aria-live="polite">
+            <div class="msg bot">Hi{% if user %} {{ user['name'].split()[0] }}{% endif %}! 👋 Ask me about eligibility, documents, deadlines or how to apply.</div>
+        </div>
+        <div class="chat-suggest" id="chatSuggest">
+            <button type="button">Which scholarships am I eligible for?</button>
+            <button type="button">Which deadlines are close?</button>
+            <button type="button">What documents do I need?</button>
+        </div>
+        <form class="chat-form" id="chatForm" autocomplete="off">
+            <input id="chatInput" type="text" maxlength="500" placeholder="{{ t('chat_hint') }}" aria-label="Your question">
+            <button type="submit">{{ t('send') }}</button>
+        </form>
+    </aside>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

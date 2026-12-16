@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Document Vault | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="page-head">
+        <span class="eyebrow">PRIVATE · ONLY YOU CAN OPEN THESE</span>
+        <h1>Document <span>Vault</span></h1>
+        <p class="lead">Upload each document once (PDF, JPG or PNG, up to 5 MB). Re-uploading replaces the old file.</p>
+    </div>
+
+    <div class="vault-grid">
+        {% for dt in DOC_TYPES %}{% set d = docs.get(dt) %}
+        <div class="vault-card {{ 'filled' if d }}">
+            <h3>{{ dt }}</h3>
+            {% if d %}
+                <p class="muted small-text">{{ d['original_name'] }} · {{ (d['size']/1024)|round(0)|int }} KB<br>Added {{ d['uploaded_at'][:10] }}</p>
+                <div class="card-actions">
+                    <a class="button button-outline small" href="{{ url_for('vault_download', did=d['id']) }}">Download</a>
+                    <form method="post" action="{{ url_for('vault_delete', did=d['id']) }}" class="inline-form" onsubmit="return confirm('Delete {{ dt }} from your vault?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="button button-danger small" type="submit">Delete</button>
+                    </form>
+                </div>
+            {% else %}<p class="muted small-text">Not uploaded yet</p>{% endif %}
+            <form method="post" action="{{ url_for('vault_upload') }}" enctype="multipart/form-data" class="mini-upload">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="doc_type" value="{{ dt }}">
+                <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required aria-label="Choose file for {{ dt }}">
+                <button class="button button-primary small" type="submit">{{ 'Replace' if d else 'Upload' }}</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

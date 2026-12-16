@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My Profile | ScholarMatch AI{% endblock %}
+{% block content %}
+<section class="page">
+    <div class="page-head">
+        <span class="eyebrow">STEP 02 · COMPLETE PROFILE</span>
+        <h1>Your <span>student profile</span></h1>
+        <p class="lead">We only use these details to check scholarship eligibility. Fields marked * are needed for matching.</p>
+    </div>
+
+    <form method="post" class="panel form-grid" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h2 class="full-col">Personal</h2>
+        <label>Full name
+            <input type="text" name="name" value="{{ user['name'] }}" required>
+        </label>
+        <label>Phone <input type="tel" name="phone" value="{{ p.get('phone') or '' }}" maxlength="20"></label>
+        <label>Date of birth <input type="date" name="dob" value="{{ p.get('dob') or '' }}"></label>
+        <label>Gender *
+            <select name="gender" required>
+                <option value="">Select</option>
+                {% for g in ['female','male','other'] %}<option value="{{ g }}" {{ 'selected' if p.get('gender')==g }}>{{ g|capitalize }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>State *
+            <select name="state" required>
+                <option value="">Select</option>
+                {% for s in STATES %}<option {{ 'selected' if p.get('state')==s }}>{{ s }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Category *
+            <select name="category" required>
+                <option value="">Select</option>
+                {% for c in CATEGORIES %}<option {{ 'selected' if p.get('category')==c }}>{{ c }}</option>{% endfor %}
+            </select>
+        </label>
+
+        <h2 class="full-col">Education</h2>
+        <label>Education level *
+            <select name="education_level" required>
+                <option value="">Select</option>
+                {% for k, v in LEVELS.items() %}<option value="{{ k }}" {{ 'selected' if p.get('education_level')==k }}>{{ v }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Course stream *
+            <select name="stream" required>
+                <option value="">Select</option>
+                {% for k, v in STREAMS.items() %}<option value="{{ k }}" {{ 'selected' if p.get('stream')==k }}>{{ v }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Course / branch <input type="text" name="course" value="{{ p.get('course') or '' }}" placeholder="e.g. B.E. CSE (IoT)" maxlength="80"></label>
+        <label>Institution <input type="text" name="institution" value="{{ p.get('institution') or '' }}" maxlength="120"></label>
+        <label>Year of study
+            <select name="year_of_study">
+                <option value="">Select</option>
+                {% for y in ['1st year','2nd year','3rd year','4th year','Other'] %}<option {{ 'selected' if p.get('year_of_study')==y }}>{{ y }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Latest marks / percentage * <input type="number" name="percentage" step="0.01" min="0" max="100" value="{{ p.get('percentage') if p.get('percentage') is not none else '' }}" required></label>
+
+        <h2 class="full-col">Family</h2>
+        <label>Annual family income (₹) *
+            <input type="number" name="family_income" min="0" step="1000" value="{{ p.get('family_income') if p.get('family_income') is not none else '' }}" required>
+        </label>
+
+        <div class="full-col actions">
+            <button class="button button-primary" type="submit">Save profile <span aria-hidden="true">→</span></button>
+        </div>
+    </form>
+</section>
+{% endblock %}
